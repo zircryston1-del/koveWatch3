@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KUOE Kyoto - Hyper-Realistic 3D Watch</title>
+    <style>
+        :root {
+            --bg-deep: #1a0b22;
+            --gold: #d4af37;
+            --steel: #c0c0c0;
+            --dial-cream: #f4f2eb;
+            --leather-brown: #3e2a1c;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: radial-gradient(circle at 50% 50%, #4a254c, #2b1538 40%, #0f0818 100%);
+            overflow: hidden;
+            font-family: 'Times New Roman', serif;
+        }
+
+        /* Cinematic Bokeh Background */
+        .bokeh {
+            position: absolute;
+            width: 100vw;
+            height: 100vh;
+            z-index: 1;
+            overflow: hidden;
+            filter: blur(20px);
+        }
+        .circle {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 215, 0, 0.1);
+            animation: float 15s infinite ease-in-out alternate;
+        }
+
+        /* Artistic Pendulum */
+        .pendulum-container {
+            position: absolute;
+            top: -50%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 2px;
+            height: 120vh;
+            z-index: 2;
+            transform-origin: top center;
+            animation: swing 4s cubic-bezier(0.4, 0, 0.2, 1) infinite alternate;
+            opacity: 0.4;
+        }
+        .pendulum-rod {
+            width: 4px;
+            height: 100%;
+            background: linear-gradient(to bottom, var(--gold), #8c6e31);
+            margin: 0 auto;
+        }
+        .pendulum-bob {
+            width: 60px;
+            height: 60px;
+            background: radial-gradient(circle at 30% 30%, #e6c35c, #b8941f);
+            border-radius: 50%;
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            box-shadow: 0 0 30px rgba(212, 175, 55, 0.4);
+        }
+
+        /* Watch Assembly */
+        .watch-container {
+            position: relative;
+            z-index: 10;
+            transform: perspective(1000px) rotateX(5deg) rotateY(5deg);
+            transition: transform 0.1s ease-out;
+        }
+
+        /* Leather Strap */
+        .strap {
+            position: absolute;
+            width: 150px;
+            left: 50%;
+            transform: translateX(-50%);
+            height: 900px;
+            z-index: 1;
+            background-color: var(--leather-brown);
+            background-image: 
+                url('data:image/svg+xml;utf8,<svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg"><filter id="noise"><feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="4" /></filter><rect width="100%" height="100%" filter="url(%23noise)" opacity="0.1"/></svg>'),
+                linear-gradient(90deg, rgba(0,0,0,0.3) 0%, transparent 20%, transparent 80%, rgba(0,0,0,0.3) 100%);
+            border-radius: 10px;
+        }
+        .strap-top { top: -400px; border-bottom-left-radius: 5px; border-bottom-right-radius: 5px; }
+        .strap-bottom { bottom: -400px; border-top-left-radius: 5px; border-top-right-radius: 5px; }
+        
+        /* Stitching Detail */
+        .stitch {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background-image: repeating-linear-gradient(to bottom, transparent, transparent 8px, #2a1a10 9px, transparent 10px);
+            background-size: 20px 10px;
+            opacity: 0.3;
+        }
+        .stitch-left { left: 15px; }
+        .stitch-right { right: 15px; }
+
+        /* Brushed Steel Case */
+        .case {
+            position: relative;
+            width: 420px;
+            height: 420px;
+            background: conic-gradient(from 0deg, #777, #e0e0e0, #999, #f0f0f0, #777);
+            border-radius: 50%;
+            padding: 15px;
+            box-sizing: border-box;
+            box-shadow: 
+                0 20px 50px rgba(0,0,0,0.6),
+                inset 0 2px 2px rgba(255,255,255,0.8),
+                inset 0 -2px 2px rgba(0,0,0,0.4);
+            z-index: 5;
+        }
+
+        /* Crown */
+        .crown {
+            position: absolute;
+            right: -20px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 25px;
+            height: 40px;
+            background: linear-gradient(to right, #888, #e0e0e0, #888);
+            border-radius: 5px;
+            z-index: -1;
+            box-shadow: 5px 0 10px rgba(0,0,0,0.5);
+        }
+        .crown-detail {
+            position: absolute;
+            width: 100%;
+            height: 4px;
+            background: #666;
+            margin-top: 18px;
+            border-bottom: 1px solid #fff;
+        }
+
+        /* Dial Face */
+        .dial {
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at center, #fcfcf9, #e8e5db);
+            border-radius: 50%;
+            position: relative;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.1);
+        }
+
+        /* Track & Markers */
+        .minute-track {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            right: 15px;
+            bottom: 15px;
+            border: 2px solid #222;
+            border-radius: 50%;
+        }
+
+        /* Typography */
+        .text-dial {
+            position: absolute;
+            width: 100%;
+            text-align: center;
+            font-weight: bold;
+            color: #1a1a1a;
+            letter-spacing: 1px;
+        }
+        .brand { top: 32%; font-size: 22px; letter-spacing: 3px; }
+        .sub-brand { top: 39%; font-size: 11px; font-weight: normal; color: #444; }
+        .type { top: 60%; font-size: 10px; font-weight: normal; letter-spacing: 2px; }
+        .made { bottom: 25%; font-size: 9px; font-weight: bold; font-style: italic; }
+
+        /* Numbers */
+        .number {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            font-size: 32px;
+            color: #111;
+            transform-origin: 0 0;
+            font-weight: bold;
+        }
+
+        /* Hands */
+        .hand {
+            position: absolute;
+            bottom: 50%;
+            left: 50%;
+            transform-origin: bottom center;
+            transform: translateX(-50%) rotate(0deg);
+            z-index: 10;
+        }
+        .hour-hand {
+            width: 14px;
+            height: 100px;
+            background: linear-gradient(135deg, #d4af37, #f1d592, #b8941f);
+            border-radius: 10px 10px 4px 4px;
+            clip-path: polygon(15% 0%, 85% 0%, 95% 30%, 95% 100%, 5% 100%, 5% 30%);
+        }
+        .minute-hand {
+            width: 10px;
+            height: 130px;
+            background: linear-gradient(135deg, #d4af37, #f1d592, #b8941f);
+            border-radius: 8px 8px 2px 2px;
+            clip-path: polygon(10% 0%, 90% 0%, 90% 25%, 95% 100%, 5% 100%, 10% 25%);
+        }
+        .second-hand {
+            width: 2px;
+            height: 140px;
+            background: #d4af37;
+            transform-origin: bottom center;
+        }
+        .pivot {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 16px;
+            height: 16px;
+            background: radial-gradient(circle, #f1d592, #8c6e31);
+            border-radius: 50%;
+            z-index: 20;
+            box-shadow: 0 0 5px rgba(0,0,0,0.5);
+        }
+
+        /* Crystal Glass Overlay */
+        .glass {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 20%, rgba(255,255,255,0.4), rgba(255,255,255,0) 60%);
+            z-index: 15;
+            pointer-events: none;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.05);
+        }
+
+        @keyframes swing {
+            0% { transform: translateX(-50%) rotate(-15deg); }
+            100% { transform: translateX(-50%) rotate(15deg); }
+        }
+        @keyframes float {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(50px, 50px); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="bokeh">
+        <div class="circle" style="width: 300px; height: 300px; top: -50px; left: -100px;"></div>
+        <div class="circle" style="width: 200px; height: 200px; bottom: 50px; right: 50px; background: rgba(180, 80, 150, 0.1);"></div>
+    </div>
+
+    <div class="pendulum-container">
+        <div class="pendulum-rod"></div>
+        <div class="pendulum-bob"></div>
+    </div>
+
+    <div class="watch-container" id="watch">
+        <div class="strap strap-top"><div class="stitch stitch-left"></div><div class="stitch stitch-right"></div></div>
+        <div class="strap strap-bottom"><div class="stitch stitch-left"></div><div class="stitch stitch-right"></div></div>
+
+        <div class="case">
+            <div class="crown"><div class="crown-detail"></div></div>
+            <div class="dial">
+                <div class="minute-track"></div>
+                <div class="text-dial brand">KUOE</div>
+                <div class="text-dial sub-brand">KYOTO</div>
+                <div class="text-dial type">MECHANICAL</div>
+                <div class="text-dial made">JAPAN MADE</div>
+
+                <div class="hand hour-hand" id="hour-hand"></div>
+                <div class="hand minute-hand" id="minute-hand"></div>
+                <div class="hand second-hand" id="second-hand"></div>
+                <div class="pivot"></div>
+                <div class="glass"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function renderNumbers() {
+            const dial = document.querySelector('.dial');
+            const numbers = [12, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
+            
+            numbers.forEach((num, i) => {
+                const el = document.createElement('div');
+                el.className = 'number';
+                el.innerText = num;
+                
+                const angle = (i * 30) - 90;
+                const radius = 160; // Distance from center
+                
+                const x = Math.cos((angle - 90) * Math.PI / 180) * radius;
+                const y = Math.sin((angle - 90) * Math.PI / 180) * radius;
+                
+                el.style.transform = `translate(calc(-50% + ${x}px), calc(-50% + ${y}px))`;
+                dial.appendChild(el);
+            });
+        }
+
+        function updateClock() {
+            // Bangladesh Time (GMT+6)
+            const now = new Date();
+            const options = { timeZone: 'Asia/Dhaka', hour12: false };
+            const banglaTime = new Date(now.toLocaleString('en-US', options));
+            
+            const hours = banglaTime.getHours();
+            const minutes = banglaTime.getMinutes();
+            const seconds = banglaTime.getSeconds();
+            const milliseconds = now.getMilliseconds();
+
+            const secDeg = ((seconds + milliseconds / 1000) / 60) * 360;
+            const minDeg = ((minutes + seconds / 60) / 60) * 360;
+            const hourDeg = ((hours % 12 + minutes / 60) / 12) * 360;
+
+            document.getElementById('second-hand').style.transform = `translateX(-50%) rotate(${secDeg}deg)`;
+            document.getElementById('minute-hand').style.transform = `translateX(-50%) rotate(${minDeg}deg)`;
+            document.getElementById('hour-hand').style.transform = `translateX(-50%) rotate(${hourDeg}deg)`;
+
+            requestAnimationFrame(updateClock);
+        }
+
+        // Interactive Tilt
+        const watch = document.getElementById('watch');
+        document.addEventListener('mousemove', (e) => {
+            const x = (e.clientX / window.innerWidth - 0.5) * 20;
+            const y = (e.clientY / window.innerHeight - 0.5) * 20;
+            watch.style.transform = `perspective(1000px) rotateX(${-y}deg) rotateY(${x}deg)`;
+        });
+
+        renderNumbers();
+        updateClock();
+    </script>
+</body>
+</html>
